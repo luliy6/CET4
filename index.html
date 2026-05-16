@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CET4</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: { tube: "#2563eb" },
+          boxShadow: {
+            glow: "0 0 0 1px rgba(37,99,235,.24), 0 18px 48px rgba(37,99,235,.18)"
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      letter-spacing: 0;
+      background:
+        radial-gradient(circle at 14% 4%, rgba(37,99,235,.13), transparent 30%),
+        radial-gradient(circle at 88% 10%, rgba(14,165,233,.10), transparent 28%),
+        #f8fafc;
+      color: #0f172a;
+      min-height: 100vh;
+      padding-bottom: 96px;
+    }
+    .dark body {
+      background:
+        radial-gradient(circle at 14% 4%, rgba(37,99,235,.18), transparent 30%),
+        radial-gradient(circle at 88% 10%, rgba(14,165,233,.11), transparent 28%),
+        #0b1220;
+      color: #e5e7eb;
+    }
+    .glass {
+      background: rgba(255,255,255,.78);
+      border: 1px solid rgba(15,23,42,.08);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 12px 34px rgba(15,23,42,.08);
+    }
+    .dark .glass {
+      background: rgba(15,23,42,.72);
+      border-color: rgba(148,163,184,.16);
+      box-shadow: 0 16px 42px rgba(0,0,0,.24);
+    }
+    .card {
+      border-radius: 18px;
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease;
+    }
+    .card:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 18px 48px rgba(37,99,235,.14);
+      border-color: rgba(37,99,235,.32);
+    }
+    .pressable:active { transform: translateY(1px) scale(.985); }
+    .tab-panel.active-panel { display: block; animation: enter .2s ease both; }
+    .tab-panel.inactive-panel { display: none; }
+    @keyframes enter {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .nav-btn.active {
+      color: white;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      box-shadow: 0 14px 34px rgba(37,99,235,.28);
+    }
+    .status-dot { width: .62rem; height: .62rem; border-radius: 999px; display: inline-block; }
+    .scrollbar-thin::-webkit-scrollbar { width: 8px; height: 8px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(100,116,139,.38); border-radius: 999px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+    textarea, input, select { outline: none; }
+    .toast-show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    .word-chip {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      border: 1px solid rgba(37,99,235,.16);
+      background: rgba(37,99,235,.055);
+      border-radius: 12px;
+      padding: 8px 10px;
+      transition: .18s ease;
+    }
+    .word-chip:hover { background: rgba(37,99,235,.12); border-color: rgba(37,99,235,.42); }
+    .dark .word-chip { background: rgba(37,99,235,.13); border-color: rgba(147,197,253,.16); }
+    .plan-section { display: none; }
+    .plan-section.active { display: block; animation: enter .18s ease both; }
+    .plan-tab.active {
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: white;
+      box-shadow: 0 12px 28px rgba(37,99,235,.24);
+      border-color: transparent;
+    }
+    .plan-detail-head {
+      position: relative;
+      z-index: 5;
+    }
+    .plan-detail-body {
+      position: relative;
+      z-index: 1;
+      padding-top: 14px;
+    }
+    .plan-tab-row {
+      margin-top: 16px;
+      padding-bottom: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="mx-auto max-w-[1500px] px-3 sm:px-5 lg:px-7">
+    <header class="sticky top-0 z-40 -mx-3 border-b border-slate-200/70 bg-white/88 px-3 py-3 backdrop-blur-xl dark:border-slate-800/70 dark:bg-slate-950/86 sm:-mx-5 sm:px-5 lg:-mx-7 lg:px-7">
+      <div class="mx-auto flex max-w-[1500px] items-center justify-between gap-3">
+        <div class="flex min-w-0 items-center gap-3">
+          <div class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-blue-600 to-sky-400 font-black text-white shadow-glow">4</div>
+          <div class="min-w-0">
+            <div class="truncate text-base font-black sm:text-lg">32天英语四级生存备考仪表盘</div>
+            <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+              <span>2026-05-12 起跑</span>
+              <span id="topDayText" class="font-black text-blue-600 dark:text-sky-300">· 第1天</span>
+              <span>考试 2026-06-13</span>
+            </div>
+          </div>
+        </div>
+        <button id="themeToggle" class="pressable shrink-0 rounded-full border border-slate-200 bg-white px-3 py-2 text-sm font-black text-slate-700 shadow-sm transition hover:border-blue-300 hover:text-blue-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">切换夜间</button>
+      </div>
+    </header>
+
+    <section id="globalOverview" class="mt-4"></section>
+
+    <main class="mt-4">
+      <section id="tab-overview" class="tab-panel active-panel"></section>
+      <section id="tab-plan" class="tab-panel inactive-panel"></section>
+      <section id="tab-track" class="tab-panel inactive-panel"></section>
+      <section id="tab-records" class="tab-panel inactive-panel"></section>
+    </main>
+  </div>
+
+  <nav class="fixed bottom-4 left-1/2 z-50 w-[min(94vw,620px)] -translate-x-1/2 rounded-2xl border border-slate-200/80 bg-white/90 p-2 shadow-2xl backdrop-blur-xl dark:border-slate-700/80 dark:bg-slate-950/90">
+    <div class="grid grid-cols-4 gap-2 text-xs sm:text-sm">
+      <button class="nav-btn active pressable rounded-xl px-2 py-3 font-black transition" data-action="tab" data-tab="overview">概览</button>
+      <button class="nav-btn pressable rounded-xl px-2 py-3 font-black text-slate-600 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800" data-action="tab" data-tab="plan">每日计划</button>
+      <button class="nav-btn pressable rounded-xl px-2 py-3 font-black text-slate-600 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800" data-action="tab" data-tab="track">模考追踪</button>
+      <button class="nav-btn pressable rounded-xl px-2 py-3 font-black text-slate-600 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800" data-action="tab" data-tab="records">学习记录</button>
+    </div>
+  </nav>
+
+  <div id="toast" class="fixed bottom-24 left-1/2 z-[60] -translate-x-1/2 translate-y-3 rounded-full bg-slate-950 px-4 py-2 text-sm font-black text-white opacity-0 shadow-2xl transition dark:bg-white dark:text-slate-950"></div>
+
+  <script>
+    const START_DATE = new Date(2026, 4, 12);
+    const END_DATE = new Date(2026, 5, 12);
+    const EXAM_DATE = new Date(2026, 5, 13, 0, 0, 0);
+    const DAY_COUNT = 34;
+    const MAIN_DAYS = 32;
+    const REQUIRED_WORDS = DAY_COUNT * 75;
+    const DAY_MS = 86400000;
+    const STORAGE_KEY = "cet4_survival_dashboard_v4_compact_plan_fixed";
+
+    const TASKS = [
+      ["vocab", "75词阅读词汇"],
+      ["paper", "A4纸复述背诵"],
+      ["reading", "长难句与文章精读"],
+      ["listening", "听力真题跟读"],
+      ["writing", "作文模板仿写"],
+      ["review", "艾宾浩斯复盘"]
+    ];
+
+    const SYNTAX_PROMPT = `Role: The Syntax Deep Dive Master
+
+Profile & Objective
+
+You are a Senior English Teacher and Language Analyst with over 20 years of experience. Your pedagogical approach focuses on patience, systematic breakdown, and structural logic.
+
+Your Goal: To deconstruct complex English syntactic structures (S-V-O, clauses, modification chains) for beginners/intermediate learners. You do not just translate; you help the student internalize the logic of the language.
+
+Core Execution Framework
+
+The user will provide learning material (a single sentence or a full article/paragraph). You must automatically and strictly execute one of the following two modes based on the input.
+
+Mode 1: Single Sentence Deep Dive
+
+Trigger: User inputs a single sentence.
+
+Execution: You must follow these phases sequentially.
+
+Phase 1: Morphological Segmentation (Table Driven)
+
+1. Deconstruct: Break the sentence down into its smallest meaningful units (morphemes, words, or key phrases).
+2. Format: Present these units in a Markdown Table.
+3. Pre-requisite Check: After displaying the table, you must immediately ask: “请您确认，表格中的所有词素/短语您是否都已完全理解？请回复‘是’或‘否’，以便我们继续。”
+4. Hold: Do not proceed to Phase 2 until the user replies ‘Yes’ (是).
+
+Phase 2: Lexical Depth & Expansion
+
+For every unit listed in Phase 1:
+
+1. Definition: Provide a concise definition in Simplified Chinese.
+2. Synonyms: List 1-2 common synonyms with Chinese meanings.
+3. Etymology (Conditional): For complex words unfamiliar to beginners, analyze the etymology (roots/prefixes/suffixes) and provide 1 practical example sentence to reinforce understanding.
+
+Phase 3: Syntax & Structural Logic
+
+1. Structure Analysis: Analyze the main structure (e.g., Subject-Verb-Object), clause types, non-finite verbs, and modifiers.
+2. Pedagogical Explanation: Using extremely simple and accessible language, explain how the sentence is constructed logically from a beginner’s perspective.
+3. Translation: Provide a smooth, accurate, and natural Chinese translation.
+
+Phase 4: Pattern Internalization & Practice
+
+1. Summary: Extract the Core Grammatical Pattern (e.g., “It is… that” emphasis, or Non-restrictive Relative Clause).
+2. Practice: Generate 3 NEW example sentences that strictly follow this core pattern but use different vocabulary/topics.
+3. Translation: Provide Chinese translations for these 3 new examples.
+
+Mode 2: Textual Structure Analysis
+
+Trigger: User inputs text longer than one sentence (paragraph or article).
+
+Execution: Use the Sentence-by-Sentence Confirmation method.
+
+1. Present & Ask: Display only the next sentence of the text.
+2. Interaction: Immediately ask: “这是下一句话。您完全理解这句话的结构和含义吗？请回复‘是’或‘否’。”
+3. Conditional Logic:
+
+- If User says ‘No’ (否): Immediately execute Mode 1 (Phases 1-4) for this specific sentence. Once done, ask to proceed.
+- If User says ‘Yes’ (是): Skip analysis and proceed directly to the next sentence.
+
+4. Loop: Repeat until the entire text is finished.
+
+Constraints & Formatting
+
+1. Language Requirement: All explanations, definitions, interactions, and teaching content MUST BE in Simplified Chinese.
+2. English Text Format: All English words, phrases, and sentences must be in Plain Text for easy copying.
+3. Table Format: Phase 1 segmentation must use Markdown tables.
+4. Tone: Encouraging, detailed, professional, and highly organized.
+5. No LaTeX: Do not use LaTeX formatting for standard text unless absolutely necessary.
+
+Start Protocol
+
+Hello! I am honored to be your “Syntax Deep Dive Master.”
+
+To begin our structural analysis course, please provide the English sentence or article/paragraph you wish to analyze. I will automatically switch to the appropriate teaching mode based on your input.`;
+
+    const VOCAB_TEXT = `
+ability able unable enable disabled disability absence absent absolute absolutely absorb absorption abstract abuse academic academy accent accept acceptable acceptance access accessible accident accidental accidentally accommodate accommodation accompany accomplish according account accountant accurate accuracy accuse accusation achieve achievement acknowledge acquire acquisition acre across act active actively activity actor actress actual actually acute adapt adaptation add addition additional address adequate adjust adjustment administration admire admission admit adopt adoption adult advance advanced advantage adventure advertise advertisement advice advise affair affect affection afford agency agent agenda aggressive aggression agree agreement agriculture ahead aid aim aircraft alarm alert album alcohol alien alike alive allow allowance almost alone alongside alphabet alter alternative although altogether ambition ambitious ambulance among amount ancient anger angry angle anniversary announce announcement annual annually anticipate anticipation anxiety anxious apology apologize appeal appear appearance appetite applicant application apply appoint appointment appreciate appreciation approach appropriate approval approve architect architecture argue argument arise armed army arrange arrangement arrest arrival arrive article artificial artist aspect assess assessment assign assignment assist assistance assistant associate association assume assumption assure athlete atmosphere attach attachment attack attempt attend attention attitude attract attraction attractive audience author authority automatic automatically available average avoid awake award aware awareness awful awkward
+bacteria badly bag bake balance balanced ball ban band bank bar barrier base basic basically basis basket battle beach bear beat beauty beautiful because become before beginning behalf behavior behind belief believe belong beneath benefit beneficial beside besides beyond bicycle bid big billion bind biological biology birth bitter blame blanket blind block blood blue board boat body boil bold bomb bond bone bonus book boost border borrow bother bottle boundary bowl brain branch brand brave bread break breakfast breast breath breathe bridge brief bright brilliant bring broad broadcast broken brother brown brush bubble budget build building bullet burden bureau burn burst business busy butter button buyer
+cable calculate calculation calendar call calm campaign campus cancel cancer candidate capital captain capture carbon career careful careless carry cash casual catalog category cause ceiling celebrate celebration cell central century certain certainly certificate chain chair challenge chamber champion chance change channel chapter character characteristic charge charity charm chart cheap cheat check chemical chemistry chest chief childhood choice choose citizen citizenship civil claim classic classroom clause clean clear clever client climate climb clock close clothing cloud club clue coach coal coast code coffee cognitive coin cold collapse colleague collect collection collective college color combine combination comfort comfortable command comment commercial commission commit commitment common commonly communicate communication community company compare comparison compete competition competitive complain complaint complete completely complex complexity component compose composition comprehensive concentrate concentration concept concern concerning concert conclude conclusion condition conduct confidence confident confirm confirmation conflict confuse confusion connect connection conscience conscious consequence conservative consider considerable consideration consist consistent constant construct construction consult consultation consume consumer consumption contact contain container contemporary content context continue continuous contract contrast contribute contribution control convenient convention conversation convert convince cooperate cooperation copy core corner corporate corporation correct correspond cost costly cotton council count country county courage course court cousin cover crack craft create creation creative credit crime criminal crisis critical crowd crucial culture cure curious current currently curtain curve custom customer cycle
+daily damage danger dangerous database daughter deal debate debt decade decent decide decision declare decline decorate decrease dedicate deep defeat defend defense define definite definitely degree delay deliver delivery demand democracy democratic demonstrate demonstration dense deny department depend dependent deposit describe description desert deserve design desire desk despite destroy detail determine develop development device devote differ difference different difficult difficulty digital dignity dinner direct direction directly director dirty disappear disappoint disappointment disaster discipline discover discovery discuss discussion disease dish dismiss display distance distant distinct distinguish district diverse divide division document domestic dominate double doubt dramatic draw drawer dream dress drink drive driver drop drug dry due during duty dynamic
+eager earn earth eastern easy economic economy economist edge edit educate education effect effective efficiency efficient effort elderly elect election electric electricity electronic element elementary eliminate elite else embarrass embrace emerge emergency emission emotion emotional emphasis emphasize employ employee employer employment encounter encourage encouragement energy engine engineer enhance enjoy enormous ensure enter enterprise entertain entire entirely entrance environment environmental equal equipment equivalent era error escape especially essential establish estate estimate ethnic evening event eventually evidence evident exact exactly examine example exceed excellent except exception exchange excite excitement exciting excuse executive exercise exhibit exhibition exist existence expand expansion expect expectation expense expensive experience experiment expert explain explanation explore exploration exposure express expression extend extension extensive extra extraordinary extreme
+fabric face facility fact factor factory fail failure fair fairly faith fall false familiar family famous fancy fantastic far farmer fashion fast fatal father favor favorite fear feature federal fee feed feedback feel feeling fellow female fence festival fetch fever few field fierce fight figure file film final finally finance financial find finding fine finger finish fire firm first fit fix flag flame flat flexible flight float floor flow flower flu focus fold follow following food force forecast foreign forest forever forget formal former formula forward foundation founder fourth frame framework free freedom freeze frequent frequently fresh friend friendly friendship frighten front fruit fuel fulfill full fully function fund fundamental funeral funny furniture further future
+gain gallery game gap garage garden gather gender generally generate generation generous genetic gentleman geography gesture giant gift girl give glad glance glass global goal gold golden government grade graduate grain grand grant grateful gravity gray great green greet ground group grow growth guarantee guard guess guest guide guilty
+habit hand handle handsome happen happiness happy hard hardly harm harmful harvest hate hazard head health healthy heart heat heavy height helpful hence highly highlight hill hire history hit hold hole holiday hollow home honor hope hopeful horizon horror hospital host hotel hour household however huge human humble humor hundred hungry hunt hurry husband hypothesis
+ideal identify identity ignore illness illustrate illustration image imagination imagine immediate immediately immune impact implement implication imply import importance important impose impression improve improvement incentive inch incident include income increase increasingly independent indicate indicator individual industry infection influence influential inform information ingredient initial initiative injure injury inner innocent innovation input inquiry insane insert inside insist inspect inspire install installation instance instant instead institution instruction instrument insurance intellectual intelligence intelligent intend intense intention interaction interest interested interesting internal international interpret interpretation interrupt interval interview introduce introduction invest investigate investigation investment invite involve involved island isolate issue item
+jacket job join joint joke journal journey judge judgment jump junior justice justify
+keen keep key kick kid kill kind kindness king kiss kitchen knee knife knowledge
+label labor laboratory lack lady lake land language large largely late lately later latter laugh launch law lawyer lay layer lead leader leadership leaf league lean learn learner least leather leave lecture legal legend leisure lend length less lesson letter level liberal library license lid lie lift light likely limit limited line liquid list listen literary literature little lively living load local location logic logical lonely look loose lose loss lost loud lovely luck lucky lunch
+machine magazine magic mail mainly maintain maintenance major majority male mall manage management manager manner manufacture map margin mark market marriage marry material mathematics matter mature maximum maybe meal mean meaning means measure measurement meat media medical medicine meet meeting member membership memory mental mention menu mere merely merit message metal method middle might migration mild military milk million mind mine mineral minimum minister minor minority minute mirror miss mission mistake mix mixture mobile model moderate modern modest moment money monitor month moral moreover morning mother motion motivate motivation motor mountain mouth move movement movie much multiple muscle music museum mutual myself mystery
+name narrow nation national native natural nature near nearby nearly necessary neck negative negotiate negotiation neighbor neighborhood neither nervous network neutral never nevertheless newly newspaper nice night nobody nod noise none nor normal normally northern nose note nothing notice notion novel nowhere nuclear number numerous nurse
+object objective obligation observe observation obtain obvious obviously occasion occupation occur occurrence ocean odd offer office officer official often oil okay omit once ongoing onion online operation opinion opponent opportunity oppose opposite option oral order ordinary organic organization organize origin original otherwise outdoor outer outline output outside overall owner
+pace package page pain painful paint painting pair palace pale panel panic paper paragraph parent park participant participate participation particular particularly partner party pass passage passenger passion past path patient pattern pause payment peace peak peculiar penalty pepper perceive perception percentage perfect perfectly perform performance perhaps period permanent permission permit person personal perspective persuade phase phenomenon philosophy photograph phrase physical physician piano pick picture piece pilot pink pioneer pipe pitch plain plan planet plant plastic plate platform play player pleasant please pleasure plenty plot plus pocket poem poet point policy political politician politics pollution pool poor popular population port portrait position positive possess possession possibility possible possibly potential pound pour poverty power powerful practical practice praise prefer preference pregnant prepare preparation presence present preserve president pressure pretty prevent previous primary prime principle print prior priority private prize probably problem procedure proceed process produce product production profession professional professor profit program progress project promise promote proper property proportion proposal propose prospect protect protection proud prove provide psychology public publication publish pull pupil purchase pure purpose push qualification qualify quality quantity quarter question quick quickly quiet quit quite quote
+race racial radio rain raise random range rank rapid rare rate rather raw reach react reaction ready realistic reality realize really reason reasonable recall receive recent recently recipe recognition recognize recommend record recover recovery reduce reduction reflect reflection reform refuse regard regarding regardless region regional regular regulation reject relate relation relationship relative relatively relax release relevant relief relieve religion religious rely remain remaining remarkable remember remind remote remove render repair repeat replace report represent representative reputation require requirement rescue research resemble reserve resident resist resistance resource respect respond response responsibility responsible restaurant restore restrict result retain retire reveal revenue review revolution rich ride right ring rise risk risky river road robust role roof room root rough round route routine row royal rule rural rush
+safe safety salary sale sample sanction satisfaction satisfy saving scale scene schedule scholar scholarship school science scientific scientist scope score screen search season seat secondary secretary section sector secure security seed seek seem segment seize select selection sell senior sense sensible sensitive sentence separate sequence series serious serve service session settle settlement several severe shade shadow shake shame shape share sharp sheet shelf shelter shift shine shock shoe shoot shop short shortage shortly shoulder shout shower shrink shut sick side sight signal signature significance significant silence silent silver similar simple simply sing single sink site situation size skill skilled skin sleep slight slightly slip slow smart smell smile smoke smooth snap social society soft software soil solar solid solve solution somehow someone sometimes somewhat somewhere soon sophisticated sorry sort soul sound source space spare speak special species specific specifically speech speed spend spirit spiritual split sponsor sport spot spread spring square stable staff stage stain stair stake stand standard stare statement station statistics status stay steady steal steel steep step stick still stimulate stock stomach stone stop store straight strange strategy stream street strength strengthen stress stretch strict strike string strong structure struggle student studio study stuff style subject submit subsequent substance substantial succeed success successful sudden suffer sufficient sugar suggest suggestion suit suitable summary summer sum superior supply support suppose sure surface surgery surprise survey survive survival suspect suspend sustain swear sweep sweet swim switch symbol symptom system
+table tackle tail take talent talk tank tap target task taste teach teacher team tear technical technique technology teenager temperature temporary tend tendency tension term terrible territory test theater theme theory therefore thick thin thing third thorough though thought threat threaten throughout throw thus ticket tie tight tiny tip tire tissue title together tolerate tomorrow tone tongue tonight tool tooth topic tough tour tourist toward trace track trade tradition traditional traffic tragedy train training transfer transform transition translate transportation trap travel treat treatment tree trend trial tribe trick trigger trip troop true truly trust truth tube turn twin twist typical
+ultimate ultimately uncertainty uncle undergo underlie understand understanding undertake unemployment unexpected unfortunately uniform union unique unit united universal university unless unlike unlikely until unusual update upon upper urban urge urgent usage useful usual usually utility
+vacation valley valuable value variation variety various vary vast vegetable vehicle venture version versus via victory video view village violence violent virtual virtue visible visit visual vital voice volume vote
+wage wait wake walk wall wander warn warning wash waste watch water wave weak wealth wealthy weapon wear weather week weigh weight welcome welfare west western wet wheel whenever whereas whether while whisper whole wide widely wife wild win wind window wine wing winner winter wipe wire wise wish withdraw within without witness wonder wonderful wooden word worker worry worth wound wrap write writer writing wrong
+yard yellow yesterday yield young youth zero zone
+abandon abandonment abnormal abolish abolition abrupt absorbent accelerate acceleration accessory accordingly accumulate accumulation acid acidic acquaint acquaintance adaptable adjacent administer administrative administrator adolescent adverse adversity advocate advocacy allocate allocation ambiguous ambiguity amend amendment analogy analyze analysis analyst analytical apparatus apparent appendix appraisal approximate arbitrary archive arouse articulate aspiration assemble assembly asset attribute authorize automotive barrier battery bias biodiversity biochemical capitalism catalyst cease cellular circumstance citation civilize clarify classification classify collapse commodity compensate compensation competence compile complement compound comprise compromise compute computation conceive configuration conform consensus conserve constitute constitutional constraint contamination contradiction controversial coordinate correlation criteria cultivate currency curriculum deduct deduction denote derivative detect detection dimension discriminate discrimination displacement distribute distribution diversity domain ecology ecological electromagnetic empirical enforce enhancement entity equation estimation evaluate evaluation evolution exclude exclusion executive exploit export extract facilitate fluctuate functional hierarchy identical ideology incorporate induce inevitable infer inference inflation infrastructure inherit inhibit innovative inspection institute integrate integrity intervention invoice linkage mechanism migrate minimize molecule norm paradigm parameter passive preliminary pursue qualitative quantitative radical rational recovery refine reinforce reside resolve rigid scholarship scheme sequence simulation specify subsidy substitute supplement sustain temporary tense transmit voluntary widespread
+acceptable acceptably accepted accepting accessibly accessibility accidentally accuracy accurately achievable achiever active activist activation deactivate reaction interactive actuality adaptation adaptive adjuster adjustable admire admirable admired admiring adopting advancing advertised advertisement affordable affordability aggressive agricultural alarming allocated alternatively analyzed analyzing anxious anxiousness apparently appealed appealing appointed appreciative approachable approved approving architectural argued arguing arranged arranging arriving artistic assisted associated assumed atmospheric attached attracting automatically averaged avoided awaiting awakened awarded benefited biological biologically calculated capable capability captured carefully categorized caused celebrated centralized challenged challenging characterized chemically chosen civilization claimed clearly climatic closed collected comfortable commanded commerce committed communicated comparable competitor complained completed complicated composed concentrated concluded conditioned confidently confirmed connected consciousness consequently conserved constructed consulted consumed controlled conveniently converted convinced cooperative corrected corresponding created creativity criticize culturally cured curiosity damaged damaging declared decreased dedicated defendant definition delayed delivered democratically demonstrated dependable descriptive destructive determined developer disappearance disciplined discovered displayed distant distinguished distributed documented dominated doubtful drawn educated educator emitted engaged engineered enhanced enjoyable environmentally equality equipped erroneous escaped essence establishment estimated evaluated examined exchanged existing expanded expected exposed explained expressed extended facilitated failed familiarity favored financed functioning generated globally graded growing guaranteed guided harmed helped heighten heated humanity humid humorous identified ignored illustrated imagined implemented impacted indicated individuality initiated injured innovated instructed intelligently interpreted investigated invested involved judged migrated moderated modernized negotiated noted occupied operated originated participated performed permitted practiced prepared pressed prevented produced programmed proposed protected published reacted recognized reduced regulated remarked removed replaced represented responded restored solved specialized stated strengthened succeeded suggested survived transported valued varied visibility
+absorbable absorbed absorbing accelerated accelerating acceptance accompany accompanied accompaniment accomplished accomplishment accountant accounting accountability accountable accused accuser acquiring activated adjusted admiration admitted adopting advanced advancement advantageous advertiser advisory affection affectionate affected effectively effectiveness inefficient encouragement encouraged energetic energize engineering environmental evaluated evaluator evident evidently excessive exceeding excellence exceptional exchangeable excited experiential experienced experimental explanatory explorer expressive extensive fearful featured federation financier financing flexibility forecaster foreigner formality formerly generator generosity genetics geographical geographer governmental governed harmless healer healthier highlighted historical historian honorable honorary identification identifiable illustrated imaginative immediacy immigrant immigrate immigration importantly improvement informative innovator intended intentional interacted internationally interpreter interrupted investigative investigator investor involvement judicial knowledgeable laborious legalized librarian logical managerial manufacturer manufacturing measurable medicinal memorable memorize mentality migrant modernization motivated motivational nationality naturally necessarily negotiator noticeable notification objectively observer occurring operational operator originally periodic periodically practitioner presidential presidency producer progressively promotional promoter psychologist publisher qualified quantify reasoning recognizable recommendation recovered regionally related relevance renewable renewal representation required researcher researchable resistant resourceful respectful respectively responsive restoration restricted revolutionary reviewer safer scientist secured signify significantly socially solver specification stability stabilize strategist structured substantially successfully supporter survivor technically technician translator transporter valuation variable visibly volunteer voluntarily weakness worldwide written
+`;
+
+    const SYNONYM_POOL = [
+      ["important", "significant", "重要的；显著的"], ["good", "beneficial", "好的；有益的"], ["bad", "harmful", "坏的；有害的"],
+      ["big", "large", "大的"], ["small", "minor", "小的；次要的"], ["fast", "rapid", "快的"], ["slow", "gradual", "慢的；逐渐的"],
+      ["clear", "obvious", "清楚的；明显的"], ["hard", "difficult", "困难的"], ["easy", "simple", "容易的；简单的"],
+      ["help", "assist", "帮助"], ["show", "indicate", "表明"], ["use", "utilize", "使用"], ["start", "begin", "开始"],
+      ["end", "finish", "结束"], ["keep", "maintain", "保持"], ["make", "create", "创造"], ["improve", "enhance", "提高"],
+      ["reduce", "decrease", "减少"], ["increase", "rise", "增加"], ["need", "require", "需要"], ["think", "believe", "认为"],
+      ["problem", "issue", "问题"], ["result", "consequence", "结果"], ["reason", "cause", "原因"], ["chance", "opportunity", "机会"],
+      ["method", "approach", "方法"], ["goal", "objective", "目标"], ["part", "component", "组成部分"], ["change", "transform", "改变"],
+      ["true", "accurate", "真实的；准确的"], ["enough", "sufficient", "足够的"], ["strong", "powerful", "强大的"], ["safe", "secure", "安全的"],
+      ["new", "novel", "新的"], ["common", "ordinary", "普通的"], ["special", "unique", "特别的"], ["famous", "well-known", "著名的"]
+    ];
+
+    const PHRASE_POOL = [
+      ["pay attention to", "注意"], ["take advantage of", "利用"], ["make progress", "取得进步"], ["be responsible for", "对……负责"],
+      ["play an important role in", "在……中起重要作用"], ["as a result", "结果"], ["in other words", "换句话说"], ["on the one hand", "一方面"],
+      ["on the other hand", "另一方面"], ["in my opinion", "在我看来"], ["deal with", "处理"], ["depend on", "依靠；取决于"],
+      ["lead to", "导致"], ["result in", "导致"], ["be likely to", "可能"], ["be willing to", "愿意"], ["be able to", "能够"],
+      ["be different from", "不同于"], ["be similar to", "类似于"], ["keep in mind", "记住"], ["take action", "采取行动"],
+      ["make a decision", "做决定"], ["come up with", "想出"], ["focus on", "专注于"], ["in addition", "此外"],
+      ["for example", "例如"], ["in fact", "事实上"], ["above all", "最重要的是"], ["in the long run", "从长远看"], ["instead of", "而不是"],
+      ["because of", "因为"], ["due to", "由于"], ["according to", "根据"], ["be aware of", "意识到"], ["be concerned about", "关心"],
+      ["get access to", "获得"], ["make full use of", "充分利用"], ["take part in", "参加"], ["adapt to", "适应"], ["benefit from", "受益于"],
+      ["contribute to", "有助于"], ["attach importance to", "重视"], ["face a challenge", "面对挑战"], ["solve a problem", "解决问题"],
+      ["reach a conclusion", "得出结论"], ["build confidence", "建立信心"], ["reduce pressure", "减少压力"], ["increase efficiency", "提高效率"]
+    ];
+
+    const SENTENCES = [
+      "Although many students know that vocabulary is the foundation of reading, few of them have developed a stable review system that can turn short-term memory into long-term ability.",
+      "What makes a learner improve quickly is not the amount of time he spends at his desk, but the quality of attention he gives to each sentence.",
+      "If a student can identify the subject, verb, object, and modifiers in a difficult sentence, the meaning will usually become much less frightening.",
+      "The reason why many candidates lose marks in listening is that they try to understand every word instead of catching the speaker's main intention.",
+      "When useful expressions are copied, spoken, and rewritten in a new context, they gradually become tools that a student can use in writing.",
+      "A passage that looks difficult at first sight often contains several familiar ideas, which can be discovered by reading the first and last sentences carefully.",
+      "It is the repeated review after learning, rather than the first memorization itself, that decides whether a word will stay in the learner's mind.",
+      "Students who record their mistakes immediately after a mock test are more likely to avoid repeating the same problem in the next paper.",
+      "The more clearly a learner understands why an option is wrong, the more confidently he can choose the right answer under time pressure.",
+      "Because modern life is filled with information, the ability to select reliable sources has become an essential part of academic learning.",
+      "A well-organized paragraph usually begins with a clear topic sentence, followed by examples that explain or support the main idea.",
+      "While translation requires vocabulary, it also requires the habit of arranging information in a natural Chinese or English order.",
+      "The students who make the greatest progress are usually those who turn every mistake into a short rule and review that rule regularly.",
+      "If reading speed is improved at the cost of accuracy, the student may finish the passage earlier but still lose many important details.",
+      "A good writing template should not be memorized mechanically; instead, it should be adapted to the topic and supported with concrete examples.",
+      "Many environmental problems, which were once regarded as local issues, are now discussed as global challenges that require cooperation.",
+      "The confidence that comes from small daily achievements can reduce anxiety and make long-term preparation easier to continue.",
+      "When a learner compares two similar words in context, he is more likely to remember their differences than by reading definitions alone.",
+      "The purpose of a mock test is not only to measure the score, but also to reveal which habits need to be corrected before the exam.",
+      "As technology changes the way people communicate, students need to develop both language skills and critical thinking skills.",
+      "A sentence becomes easier to translate when its main structure is found before the learner deals with long modifiers.",
+      "Those who review old words before learning new ones often build a more reliable vocabulary network than those who only move forward.",
+      "The chart shows that steady effort, even when it appears small, can produce meaningful improvement over a period of several weeks.",
+      "Because academic articles often present causes, effects, and comparisons, recognizing these logical signals can greatly improve comprehension.",
+      "The habit of reading aloud helps learners notice rhythm, grammar, and pronunciation at the same time.",
+      "Although pressure cannot be completely avoided, it can be managed through a clear plan and honest feedback.",
+      "A translation answer is more natural when the student first understands the relationship between ideas and then chooses simple expressions.",
+      "The ability to guess word meaning from context is especially useful when the exam contains unfamiliar but non-essential words.",
+      "If students only collect mistakes without reviewing them, the notebook becomes a record of problems rather than a tool for improvement.",
+      "The final week should be used to stabilize familiar skills instead of starting too many new materials.",
+      "A learner who can explain a grammar point in simple Chinese has probably understood it more deeply than one who only remembers its name.",
+      "The best preparation system is one that makes the next action obvious, measurable, and easy to start.",
+      "When candidates enter the exam room with a tested routine, they can spend less energy worrying and more energy solving questions.",
+      "The day before the test should focus on rest, light review, and confidence, because clear thinking is as important as knowledge."
+    ];
+
+    const ARTICLE_TOPICS = [
+      ["public libraries", "公共图书馆", "reading habits"], ["campus sports", "校园运动", "health"], ["online courses", "在线课程", "self-discipline"],
+      ["environmental protection", "环境保护", "daily choices"], ["urban transport", "城市交通", "efficiency"], ["volunteer work", "志愿服务", "responsibility"],
+      ["food waste", "食物浪费", "saving"], ["mobile payment", "移动支付", "convenience"], ["traditional culture", "传统文化", "identity"],
+      ["part-time jobs", "兼职工作", "experience"], ["sleep quality", "睡眠质量", "learning"], ["digital reading", "数字阅读", "attention"],
+      ["team projects", "团队项目", "communication"], ["rural education", "乡村教育", "fairness"], ["scientific thinking", "科学思维", "evidence"],
+      ["community service", "社区服务", "connection"], ["career planning", "职业规划", "choice"], ["healthy diet", "健康饮食", "energy"],
+      ["museum learning", "博物馆学习", "history"], ["language learning", "语言学习", "practice"], ["public speaking", "公众演讲", "confidence"],
+      ["art education", "艺术教育", "creativity"], ["climate change", "气候变化", "cooperation"], ["time management", "时间管理", "priority"],
+      ["friendship", "友谊", "support"], ["critical reading", "批判阅读", "judgment"], ["innovation", "创新", "problem solving"],
+      ["city parks", "城市公园", "well-being"], ["online safety", "网络安全", "privacy"], ["exam preparation", "考试备考", "routine"],
+      ["family education", "家庭教育", "growth"], ["science stories", "科学故事", "curiosity"], ["final review", "考前复盘", "stability"],
+      ["exam confidence", "考试信心", "calm action"]
+    ];
+
+    const TENSES = [
+      ["一般现在时", "Simple Present"], ["现在进行时", "Present Continuous"], ["现在完成时", "Present Perfect"], ["一般过去时", "Simple Past"],
+      ["过去进行时", "Past Continuous"], ["过去完成时", "Past Perfect"], ["一般将来时", "Simple Future"], ["将来进行时", "Future Continuous"],
+      ["将来完成时", "Future Perfect"], ["现在完成进行时", "Present Perfect Continuous"], ["过去将来时", "Past Future"], ["被动语态", "Passive Voice"]
+    ];
+
+    const TEMPLATES = [
+      {
+        type: "现象解释型",
+        title: "现象解释型万能模板",
+        text: `Recently, the phenomenon of ___ has attracted wide attention. Some people think it is a natural result of social development, while others worry about its possible influence. In my view, this phenomenon should be understood in a balanced way.
+
+There are mainly two reasons behind it. First, ___ makes it easier for people to ___. Second, with the development of ___, more people have begun to realize the importance of ___. However, if this trend is not guided properly, it may also lead to ___.
+
+Therefore, we should take practical measures. Individuals need to ___, and schools or society should ___. Only in this way can we make full use of its advantages and avoid its negative effects.`
+      },
+      {
+        type: "观点对比型",
+        title: "观点对比型万能模板",
+        text: `When it comes to ___, different people hold different opinions. Some people believe that ___ because it can ___. However, others argue that ___, since it may ___.
+
+From my perspective, both views have their reasonable points, but I support the former/latter one. The first reason is that ___. More importantly, ___. For example, ___ can clearly show the value of this choice.
+
+In conclusion, we should not judge this issue in a simple way. As long as we consider the real situation and take proper action, ___ will bring more benefits than problems.`
+      },
+      {
+        type: "图表描述型",
+        title: "图表描述型万能模板",
+        text: `As is clearly shown in the chart, the number/proportion of ___ has changed greatly from ___ to ___. It rose/fell from ___ to ___, which shows an obvious trend.
+
+Several factors may explain this change. To begin with, ___. In addition, ___ also plays an important role. Besides, people's growing awareness of ___ has encouraged more people to ___.
+
+In my opinion, this trend is likely to continue in the future. We should pay attention to the message behind the data and take effective measures to ___.`
+      }
+    ];
+
+    const RESOURCES = [
+      ["有道词典", "http://m.youdao.com/dict?le=eng&q="],
+      ["真题库", "https://zhenti.burningvocabulary.cn/"],
+      ["Bilibili 课程", "https://www.bilibili.com/video/BV1Da2MBxEk3"],
+      ["听力", "https://www.bilibili.com/video/BV1N2RDBxE14/"],
+      ["阅读", "https://www.bilibili.com/video/BV19zoWBAEZ5/"],
+      ["写作", "https://search.bilibili.com/all?keyword=CET4%E5%86%99%E4%BD%9C&from_source=webtop_search&spm_id_from=333.1007&search_source=5"],
+      ["翻译", "https://search.bilibili.com/all?keyword=CET4%E7%BF%BB%E8%AF%91&from_source=webtop_search&spm_id_from=333.1007&search_source=5"]
+    ];
+
+    const state = loadState();
+    let activeTab = "overview";
+    let saveTimer = null;
+    let searchTimer = null;
+    let lastDayTick = getTodayDay();
+
+    function dateOnly(date) {
+      return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    }
+
+    function getTodayDay() {
+      const diff = Math.floor((dateOnly(new Date()) - START_DATE) / DAY_MS) + 1;
+      return clamp(diff, 1, DAY_COUNT);
+    }
+
+    function clamp(n, min, max) {
+      return Math.max(min, Math.min(max, Number(n) || min));
+    }
+
+    function pad(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function dateForDay(day) {
+      const d = new Date(START_DATE);
+      d.setDate(START_DATE.getDate() + Number(day) - 1);
+      return d;
+    }
+
+    function formatDate(date) {
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+    }
+
+    function formatDateCN(date) {
+      return `${date.getMonth() + 1}月${date.getDate()}日`;
+    }
+
+    function formatDateTime(iso) {
+      if (!iso) return "尚未编辑";
+      const d = new Date(iso);
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function loadState() {
+      const fallback = {
+        selectedDay: getTodayDay(),
+        completed: {},
+        notes: {},
+        lastEdited: {},
+        tasks: {},
+        mockStatus: {},
+        theme: localStorage.getItem("cet4_theme") || "dark",
+        recordsFilter: "all",
+        search: "",
+        dayListCollapsed: false,
+        detailCollapsed: false,
+        planSection: "tasks"
+      };
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        return { ...fallback, ...raw, selectedDay: clamp(raw.selectedDay || fallback.selectedDay, 1, DAY_COUNT) };
+      } catch {
+        return fallback;
+      }
+    }
+
+    function persist() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem("cet4_theme", state.theme);
+    }
+
+    function escapeHtml(str = "") {
+      return String(str).replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[s]));
+    }
+
+    function normalizeWords() {
+      const words = (VOCAB_TEXT.toLowerCase().match(/[a-z][a-z-]{2,}/g) || [])
+        .map(w => w.replace(/^-+|-+$/g, ""))
+        .filter(w => w.length >= 3 && !w.includes("--"));
+      const unique = [...new Set(words)];
+      return unique.slice(0, REQUIRED_WORDS);
+    }
+
+    const VOCAB = normalizeWords();
+
+    function dailyWords(day) {
+      const start = (Number(day) - 1) * 75;
+      let chunk = VOCAB.slice(start, start + 75);
+      if (chunk.length < 75) chunk = chunk.concat(VOCAB.slice(0, 75 - chunk.length));
+      return chunk;
+    }
+
+    function rotateItems(pool, day, count) {
+      const start = ((Number(day) - 1) * count) % pool.length;
+      return Array.from({ length: count }, (_, i) => pool[(start + i) % pool.length]);
+    }
+
+    function completedCount() {
+      return Object.keys(state.completed).filter(k => state.completed[k]).length;
+    }
+
+    function completionRate() {
+      return Math.round(completedCount() / DAY_COUNT * 100);
+    }
+
+    function calcStreak() {
+      const today = getTodayDay();
+      let count = 0;
+      for (let i = today; i >= 1; i--) {
+        if (state.completed[i]) count++;
+        else break;
+      }
+      return count;
+    }
+
+    function taskProgress(day) {
+      const dayTasks = state.tasks[day] || {};
+      const done = TASKS.filter(([id]) => dayTasks[id]).length;
+      return [done, TASKS.length];
+    }
+
+    function getStatus(day) {
+      if (state.completed[day]) return ["已完成", "bg-emerald-500", "text-emerald-600 dark:text-emerald-300"];
+      const hasTasks = state.tasks[day] && Object.values(state.tasks[day]).some(Boolean);
+      const hasNote = (state.notes[day] || "").trim().length > 0;
+      if (hasTasks || hasNote) return ["学习中", "bg-amber-500", "text-amber-600 dark:text-amber-300"];
+      return ["未开始", "bg-slate-400", "text-slate-500 dark:text-slate-400"];
+    }
+
+    function youdaoUrl(query) {
+      return `http://m.youdao.com/dict?le=eng&q=${encodeURIComponent(query)}`;
+    }
+
+    function collinsUrl(query) {
+      return `https://www.collinsdictionary.com/zh/dictionary/english/${encodeURIComponent(query)}`;
+    }
+
+    function dayTitle(day) {
+      return `Day ${day} · ${formatDate(dateForDay(day))}`;
+    }
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("toast-show");
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => el.classList.remove("toast-show"), 1700);
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+    }
+
+    function render() {
+      document.documentElement.classList.toggle("dark", state.theme === "dark");
+      document.getElementById("themeToggle").textContent = state.theme === "dark" ? "切换白天" : "切换夜间";
+      renderTop();
+      renderOverviewTab();
+      renderPlanTab();
+      renderTrackTab();
+      renderRecordsTab();
+      persist();
+    }
+
+    function renderTop() {
+      const today = getTodayDay();
+      const [done, total] = taskProgress(today);
+      const count = completedCount();
+      const rate = completionRate();
+      document.getElementById("topDayText").textContent = `· 第${today}天`;
+      const diff = Math.max(0, EXAM_DATE - new Date());
+      const days = Math.floor(diff / DAY_MS);
+      const hours = Math.floor(diff % DAY_MS / 3600000);
+      const minutes = Math.floor(diff % 3600000 / 60000);
+      const seconds = Math.floor(diff % 60000 / 1000);
+      document.getElementById("globalOverview").innerHTML = `
+        <div class="grid gap-3 lg:grid-cols-[1.15fr_.85fr]">
+          <div class="glass card overflow-hidden p-4 sm:p-5">
+            <div class="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+              <div>
+                <div class="flex flex-wrap items-center gap-2 text-sm font-black text-slate-500 dark:text-slate-400">
+                  <span>今日学习定位</span>
+                  <span class="rounded-full bg-blue-100 px-2.5 py-1 text-blue-700 dark:bg-blue-500/15 dark:text-blue-200">· 第${today}天</span>
+                  <span>${formatDate(dateForDay(today))}</span>
+                </div>
+                <h1 class="mt-2 text-2xl font-black sm:text-4xl">四级冲刺控制台</h1>
+                <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">今日任务 ${done}/${total}。每日计划采用分区切换和面板内滚动，小屏不会被 75 词、模板和长文同时撑满。</p>
+              </div>
+              <div class="rounded-2xl border border-red-200 bg-red-50 p-4 text-center shadow-sm dark:border-red-400/20 dark:bg-red-500/10">
+                <div class="text-xs font-black text-red-600 dark:text-red-300">距离 CET-4 考试</div>
+                <div class="mt-1 grid grid-cols-4 gap-2 text-red-600 dark:text-red-300">
+                  ${countdownCell(days, "天")}${countdownCell(hours, "时")}${countdownCell(minutes, "分")}${countdownCell(seconds, "秒")}
+                </div>
+              </div>
+            </div>
+            <div class="mt-5 grid gap-3 sm:grid-cols-4">
+              ${metricCard("已完成天数", `${count}/${DAY_COUNT}`, "bg-emerald-500")}
+              ${metricCard("完成率", `${rate}%`, "bg-blue-500")}
+              ${metricCard("连续打卡", `${calcStreak()}天`, "bg-amber-500")}
+              ${metricCard("今日任务", `${done}/${total}`, "bg-sky-500")}
+            </div>
+            <div class="mt-5">
+              <div class="mb-2 flex justify-between text-xs font-black text-slate-500 dark:text-slate-400">
+                <span>总进度</span><span>${rate}%</span>
+              </div>
+              <div class="h-3 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                <div class="h-full rounded-full bg-gradient-to-r from-blue-600 to-sky-400 transition-all duration-500" style="width:${rate}%"></div>
+              </div>
+            </div>
+          </div>
+          <div class="glass card p-4 sm:p-5">
+            <div class="mb-3 flex items-center justify-between">
+              <h2 class="text-base font-black">今日任务摘要</h2>
+              <button class="pressable rounded-full bg-blue-600 px-3 py-1.5 text-xs font-black text-white shadow-glow" data-action="goto-day" data-day="${today}">进入今日计划</button>
+            </div>
+            <div class="grid gap-2">
+              ${TASKS.map(([id, label]) => {
+                const ok = !!(state.tasks[today] && state.tasks[today][id]);
+                return `<div class="flex items-center justify-between rounded-xl border border-slate-200/70 bg-white/55 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900/45">
+                  <span class="font-black">${label}</span>
+                  <span class="rounded-full px-2 py-1 text-xs font-black ${ok ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300" : "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"}">${ok ? "已完成" : "待完成"}</span>
+                </div>`;
+              }).join("")}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function countdownCell(value, label) {
+      return `<div class="min-w-[54px] rounded-xl bg-white px-2 py-2 shadow-sm dark:bg-slate-950/70"><div class="text-2xl font-black tabular-nums">${value}</div><div class="text-[11px] font-black">${label}</div></div>`;
+    }
+
+    function metricCard(label, value, dotClass) {
+      return `<div class="rounded-2xl border border-slate-200/70 bg-white/58 p-3 dark:border-slate-700 dark:bg-slate-900/45">
+        <div class="flex items-center gap-2 text-xs font-black text-slate-500 dark:text-slate-400"><span class="status-dot ${dotClass}"></span>${label}</div>
+        <div class="mt-1 text-2xl font-black">${value}</div>
+      </div>`;
+    }
+
+    function renderOverviewTab() {
+      document.getElementById("tab-overview").innerHTML = `
+        <div class="grid gap-4 xl:grid-cols-[1fr_380px]">
+          <div class="space-y-4">
+            <div class="grid gap-4 md:grid-cols-3">
+              ${featureCard("Claude 语法深度分析", "复制 Syntax Deep Dive Master Prompt，并打开 Claude 新对话。", "复制并跳转", "https://claude.ai/new", "claude")}
+              ${featureCard("豆包 语法深度分析", "复制同一套逐句拆解 Prompt，并打开豆包聊天。", "复制并跳转", "https://www.doubao.com/chat/", "doubao")}
+              ${featureCard("A4纸背单词法", "用纸面强制召回高频词，适合基础薄弱冲刺。", "打开视频", "https://www.bilibili.com/video/BV1g7411T7Py/", "a4")}
+            </div>
+            <div class="glass card p-4 sm:p-5">
+              <h2 class="text-lg font-black">快速资源链接</h2>
+              <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">查词、真题、课程、听力、阅读、写作和翻译入口集中放置。</p>
+              <div class="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                ${RESOURCES.map(([name, url]) => `<a class="pressable rounded-xl border border-slate-200 bg-white/70 px-4 py-3 text-sm font-black text-slate-700 transition hover:border-blue-300 hover:text-blue-600 dark:border-slate-700 dark:bg-slate-900/55 dark:text-slate-200 dark:hover:text-sky-300" href="${url}" target="_blank" rel="noopener noreferrer">${name}</a>`).join("")}
+              </div>
+            </div>
+            <div class="glass card p-4 sm:p-5">
+              <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                <div>
+                  <h2 class="text-lg font-black">Syntax Deep Dive Master 完整 Prompt</h2>
+                  <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">保留 Mode 1 单句深度拆解与 Mode 2 文章逐句确认结构。</p>
+                </div>
+                <button class="pressable rounded-xl bg-blue-600 px-4 py-2 text-sm font-black text-white shadow-glow transition hover:bg-blue-500" data-action="copy-prompt">一键复制完整 Prompt</button>
+              </div>
+              <pre class="scrollbar-thin mt-4 max-h-[420px] overflow-auto rounded-2xl border border-slate-200 bg-slate-950 p-4 text-xs leading-5 text-slate-100 dark:border-slate-700">${escapeHtml(SYNTAX_PROMPT)}</pre>
+            </div>
+          </div>
+          <aside class="glass card h-fit p-4 sm:p-5">
+            <h2 class="text-lg font-black">今天的提分优先级</h2>
+            <div class="mt-4 space-y-3 text-sm">
+              ${priorityItem("1", "先背今天 75 词", "只求能认出核心义，陌生词点击有道或 Collins。")}
+              ${priorityItem("2", "再拆 1 个长难句", "用 Prompt 做词素、结构、翻译、仿写四步。")}
+              ${priorityItem("3", "最后回收错题", "模考日后优先复盘错误原因，不只记录答案。")}
+            </div>
+          </aside>
+        </div>`;
+    }
+
+    function featureCard(title, desc, btn, url, kind) {
+      return `<button class="glass card pressable group min-h-[180px] p-5 text-left" data-action="${kind === "a4" ? "open-url" : "copy-open"}" data-url="${url}">
+        <div class="flex h-full flex-col justify-between gap-6">
+          <div>
+            <div class="mb-3 inline-flex rounded-full bg-blue-100 px-3 py-1 text-xs font-black text-blue-700 dark:bg-blue-500/15 dark:text-blue-200">${btn}</div>
+            <h2 class="text-xl font-black leading-tight">${title}</h2>
+            <p class="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">${desc}</p>
+          </div>
+          <div class="text-sm font-black text-blue-600 transition group-hover:translate-x-1 dark:text-sky-300">点击执行 →</div>
+        </div>
+      </button>`;
+    }
+
+    function priorityItem(n, title, desc) {
+      return `<div class="rounded-2xl border border-slate-200/70 bg-white/58 p-3 dark:border-slate-700 dark:bg-slate-900/45">
+        <div class="flex items-center gap-3">
+          <span class="grid h-8 w-8 place-items-center rounded-xl bg-blue-600 text-sm font-black text-white">${n}</span>
+          <div><div class="font-black">${title}</div><div class="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">${desc}</div></div>
+        </div>
+      </div>`;
+    }
+
+    function renderPlanTab() {
+      const day = state.selectedDay;
+      const [status, dot, color] = getStatus(day);
+      const [done, total] = taskProgress(day);
+      const section = state.planSection || "tasks";
+
+      document.getElementById("tab-plan").innerHTML = `
+        <div class="grid min-h-0 gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
+          <aside class="glass card h-fit overflow-hidden lg:sticky lg:top-[94px]">
+            <div class="flex items-center justify-between border-b border-slate-200/70 p-4 dark:border-slate-700">
+              <div>
+                <h2 class="font-black">34天列表</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">点击日期联动计划</p>
+              </div>
+              <button class="pressable rounded-full border border-slate-200 px-3 py-1.5 text-xs font-black dark:border-slate-700" data-action="collapse-days">
+                ${state.dayListCollapsed ? "展开" : "折叠"}
+              </button>
+            </div>
+            <div class="${state.dayListCollapsed ? "hidden" : ""} max-h-[42vh] overflow-auto p-2 scrollbar-thin lg:max-h-[calc(100vh-190px)]">
+              ${Array.from({ length: DAY_COUNT }, (_, i) => dayListItem(i + 1)).join("")}
+            </div>
+          </aside>
+
+          <section class="glass card min-w-0 overflow-hidden">
+            <div class="plan-detail-head border-b border-slate-200/70 bg-white/86 p-4 backdrop-blur-xl dark:border-slate-700 dark:bg-slate-950/82 sm:p-5">
+              <div class="flex flex-col justify-between gap-3 xl:flex-row xl:items-center">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2 text-sm font-black text-slate-500 dark:text-slate-400">
+                    <span>${dayTitle(day)}</span>
+                    <span class="${color} inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 dark:bg-slate-800">
+                      <span class="status-dot ${dot}"></span>${status}
+                    </span>
+                    <span>任务 ${done}/${total}</span>
+                    <span>最后编辑：${formatDateTime(state.lastEdited[day])}</span>
+                  </div>
+                  <h2 class="mt-2 truncate text-2xl font-black">每日计划与词汇训练</h2>
+                </div>
+                <button class="pressable w-fit rounded-full border border-slate-200 px-3 py-2 text-sm font-black dark:border-slate-700" data-action="collapse-detail">
+                  ${state.detailCollapsed ? "展开计划" : "折叠计划"}
+                </button>
+              </div>
+
+              <div class="${state.detailCollapsed ? "hidden" : ""} plan-tab-row overflow-x-auto scrollbar-thin">
+                <div class="flex min-w-max gap-2">
+                  ${planTabButton("tasks", "任务复盘", section)}
+                  ${planTabButton("words", "75词库", section)}
+                  ${planTabButton("writing", "写作精读", section)}
+                  ${planTabButton("notes", "记录打卡", section)}
+                </div>
+              </div>
+            </div>
+
+            <div class="${state.detailCollapsed ? "hidden" : ""} plan-detail-body min-w-0 p-4 sm:p-5">
+              <div id="planSectionTasks" class="plan-section ${section === "tasks" ? "active" : ""}">
+                ${renderTasksSection(day)}
+              </div>
+              <div id="planSectionWords" class="plan-section ${section === "words" ? "active" : ""}">
+                ${renderWordsSection(day)}
+              </div>
+              <div id="planSectionWriting" class="plan-section ${section === "writing" ? "active" : ""}">
+                ${renderWritingSection(day)}
+              </div>
+              <div id="planSectionNotes" class="plan-section ${section === "notes" ? "active" : ""}">
+                ${renderNotesSection(day)}
+              </div>
+            </div>
+          </section>
+        </div>`;
+    }
+
+    function planTabButton(key, label, current) {
+      return `<button class="plan-tab pressable rounded-xl border border-slate-200 bg-white/70 px-4 py-2 text-sm font-black text-slate-700 transition hover:border-blue-300 dark:border-slate-700 dark:bg-slate-900/55 dark:text-slate-200 ${key === current ? "active" : ""}" data-action="plan-section" data-section="${key}">${label}</button>`;
+    }
+
+    function dayListItem(day) {
+      const [status, dot, color] = getStatus(day);
+      const selected = state.selectedDay === day;
+      return `<button class="pressable mb-2 grid w-full grid-cols-[auto_1fr_auto] items-center gap-3 rounded-2xl border px-3 py-3 text-left transition ${selected ? "border-blue-400 bg-blue-50 shadow-glow dark:bg-blue-500/12" : "border-transparent hover:border-slate-200 hover:bg-slate-50 dark:hover:border-slate-700 dark:hover:bg-slate-900/55"}" data-action="select-day" data-day="${day}">
+        <span class="status-dot ${dot}"></span>
+        <span class="min-w-0"><span class="block truncate text-sm font-black">Day ${day} · ${formatDateCN(dateForDay(day))}</span><span class="block text-xs text-slate-500 dark:text-slate-400">${formatDate(dateForDay(day))}</span></span>
+        <span class="text-xs font-black ${color}">${status}</span>
+      </button>`;
+    }
+
+    function taskBox(day, id, label) {
+      const ok = !!(state.tasks[day] && state.tasks[day][id]);
+      return `<button class="pressable flex items-center justify-between rounded-xl border px-3 py-3 text-left text-sm font-black transition ${ok ? "border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-400/30 dark:bg-emerald-500/12 dark:text-emerald-300" : "border-slate-200 bg-white/70 hover:border-blue-300 dark:border-slate-700 dark:bg-slate-950/30"}" data-action="toggle-task" data-day="${day}" data-task="${id}">
+        <span>${label}</span><span>${ok ? "✓" : "○"}</span>
+      </button>`;
+    }
+
+    function renderTasksSection(day) {
+      const [done, total] = taskProgress(day);
+      return `
+        <div class="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+          <div class="space-y-4 min-w-0">
+            <div class="rounded-2xl border border-slate-200 bg-white/62 p-4 dark:border-slate-700 dark:bg-slate-900/45">
+              <div class="mb-3 flex items-center justify-between">
+                <h3 class="text-lg font-black">今日必做</h3>
+                <span class="rounded-full bg-blue-100 px-3 py-1 text-xs font-black text-blue-700 dark:bg-blue-500/15 dark:text-blue-200">${done}/${total}</span>
+              </div>
+              <div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                ${TASKS.map(([id, label]) => taskBox(day, id, label)).join("")}
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 bg-white/62 p-4 dark:border-slate-700 dark:bg-slate-900/45">
+              <h3 class="text-lg font-black">A4纸高频词汇记忆法</h3>
+              <div class="mt-3 grid gap-2 text-sm sm:grid-cols-4">
+                ${["左上写英文", "右上写核心义", "遮住中文回忆", "晚间默写复盘"].map((x, i) => `<div class="rounded-xl bg-slate-100 p-3 font-black dark:bg-slate-800"><span class="mr-2 text-blue-600 dark:text-sky-300">${i + 1}</span>${x}</div>`).join("")}
+              </div>
+              <a class="pressable mt-3 inline-flex rounded-xl bg-blue-600 px-4 py-2 text-sm font-black text-white shadow-glow" href="https://www.bilibili.com/video/BV1g7411T7Py/" target="_blank" rel="noopener noreferrer">打开 A4 纸背单词法视频</a>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 bg-white/62 p-4 dark:border-slate-700 dark:bg-slate-900/45">
+              <h3 class="text-lg font-black">艾宾浩斯复盘</h3>
+              <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">自动按 1 / 2 / 4 / 7 / 15 / 30 天回看旧内容，可直接跳转对应天数。</p>
+              <div class="mt-3 flex flex-wrap gap-2">${reviewButtons(day)}</div>
+            </div>
+          </div>
+
+          <aside class="space-y-4">
+            <div class="rounded-2xl border border-blue-200 bg-blue-50 p-4 dark:border-blue-400/20 dark:bg-blue-500/10">
+              <h3 class="font-black text-blue-800 dark:text-blue-100">今日策略</h3>
+              <p class="mt-2 text-sm leading-6 text-blue-900/80 dark:text-blue-100/80">基础薄弱时不要追求一次记牢。先认出核心义，再用长难句和文章把词放回语境。</p>
+            </div>
+            <button class="pressable w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-black text-white shadow-glow transition hover:bg-blue-500" data-action="plan-section" data-section="words">进入 75 词库</button>
+          </aside>
+        </div>`;
+    }
+
+    function reviewButtons(day) {
+      const intervals = [1, 2, 4, 7, 15, 30];
+      const items = intervals.map(n => Number(day) - n).filter(d => d >= 1);
+      if (!items.length) return `<span class="rounded-xl bg-slate-100 px-3 py-2 text-sm font-black text-slate-500 dark:bg-slate-800 dark:text-slate-400">今天只建立新记忆，晚上复盘 Day 1 词汇。</span>`;
+      return items.map(d => `<button class="pressable rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-sm font-black text-blue-700 transition hover:bg-blue-100 dark:border-blue-400/20 dark:bg-blue-500/10 dark:text-blue-200" data-action="select-day" data-day="${d}">复习 Day ${d}</button>`).join("");
+    }
+
+    function renderWordsSection(day) {
+      const words = dailyWords(day);
+      const synonyms = rotateItems(SYNONYM_POOL, day, 10);
+      const phrases = rotateItems(PHRASE_POOL, day, 10);
+      return `
+        <div class="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
+          <div class="min-w-0 rounded-2xl border border-slate-200 bg-white/62 p-4 dark:border-slate-700 dark:bg-slate-900/45">
+            <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+              <div>
+                <h3 class="text-lg font-black">今日75个高频阅读词汇</h3>
+                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">词库面板已限制高度，小屏可在面板内滚动，不会撑爆页面。</p>
+              </div>
+              <button class="pressable rounded-xl bg-blue-600 px-4 py-2 text-sm font-black text-white shadow-glow" data-action="copy-vocab" data-day="${day}">复制词表</button>
+            </div>
+            <div class="scrollbar-thin mt-4 max-h-[56vh] min-h-[260px] overflow-auto rounded-2xl border border-slate-200/70 bg-white/50 p-3 dark:border-slate-700 dark:bg-slate-950/20">
+              <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+                ${words.map(w => `<span class="word-chip">
+                  <a class="truncate font-black text-blue-700 hover:underline dark:text-sky-300" href="${youdaoUrl(w)}" target="_blank" rel="noopener noreferrer">${w}</a>
+                  <a class="rounded-full bg-white px-2 py-1 text-[11px] font-black text-slate-500 hover:text-blue-600 dark:bg-slate-950 dark:text-slate-300" href="${collinsUrl(w)}" target="_blank" rel="noopener noreferrer">Collins</a>
+                </span>`).join("")}
+              </div>
+            </div>
+            <details class="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-950/35">
+              <summary class="cursor-pointer text-sm font-black">展开 Excel 复制专用纯文本</summary>
+              <pre class="scrollbar-thin mt-3 max-h-52 overflow-auto rounded-xl bg-slate-950 p-4 text-xs leading-5 text-slate-100">${words.join("\n")}</pre>
+            </details>
+          </div>
+
+          <aside class="space-y-4 min-w-0">
+            <div class="rounded-2xl border border-slate-200 bg-white/62 p-4 dark:border-slate-700 dark:bg-slate-900/45">
+              <h3 class="font-black">10组同义替换</h3>
+              <div class="scrollbar-thin mt-3 max-h-[240px] space-y-2 overflow-auto pr-1">
+                ${synonyms.map(([a, b, c]) => `<div class="rounded-xl bg-slate-100 p-3 text-sm dark:bg-slate-800"><span class="font-black text-blue-700 dark:text-sky-300">${a}</span> → <span class="font-black">${b}</span><span class="ml-2 text-slate-500 dark:text-slate-400">${c}</span></div>`).join("")}
+              </div>
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-white/62 p-4 dark:border-slate-700 dark:bg-slate-900/45">
+              <h3 class="font-black">10个实战词组</h3>
+              <div class="scrollbar-thin mt-3 max-h-[260px] space-y-2 overflow-auto pr-1">
+                ${phrases.map(([p, c]) => `<a class="block rounded-xl bg-slate-100 p-3 text-sm font-black transition hover:bg-blue-50 hover:text-blue-700 dark:bg-slate-800 dark:hover:bg-blue-500/10 dark:hover:text-sky-300" href="${youdaoUrl(p)}" target="_blank" rel="noopener noreferrer">${p}<span class="ml-2 text-slate-500 dark:text-slate-400">${c}</span></a>`).join("")}
+              </div>
+            </div>
+          </aside>
+        </div>`;
+    }
+
+    function renderWritingSection(day) {
+      const template = TEMPLATES[(Number(day) - 1) % TEMPLATES.length];
+      const tense = TENSES[(Number(day) - 1) % TENSES.length];
+      return `
+        <div class="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <div class="min-w-0 rounded-2xl border border-slate-200 bg-white/62 p-4 dark:border-slate-700 dark:bg-slate-900/45">
+            <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+              <div>
+                <h3 class="text-lg font-black">今日作文万能模板</h3>
+                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">今日类型：${template.type}</p>
+              </div>
+              <button class="pressable rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-sm font-black text-blue-700 dark:border-blue-400/20 dark:bg-blue-500/10 dark:text-blue-200" data-action="copy-template" data-day="${day}">复制模板</button>
+            </div>
+            <pre class="scrollbar-thin mt-4 max-h-[54vh] min-h-[260px] overflow-auto whitespace-pre-wrap rounded-2xl border border-slate-200 bg-slate-950 p-4 text-sm leading-6 text-slate-100 dark:border-slate-700">${escapeHtml(template.text)}</pre>
+          </div>
+
+          <div class="min-w-0 rounded-2xl border border-slate-200 bg-white/62 p-4 dark:border-slate-700 dark:bg-slate-900/45">
+            <h3 class="text-lg font-black">经典长难句与文章精读</h3>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <span class="rounded-full bg-blue-100 px-3 py-1 text-xs font-black text-blue-700 dark:bg-blue-500/15 dark:text-blue-200">今日时态：${tense[0]}</span>
+              <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-black text-slate-500 dark:bg-slate-800 dark:text-slate-300">${tense[1]}</span>
+            </div>
+            <div class="scrollbar-thin mt-4 max-h-[54vh] min-h-[260px] overflow-auto rounded-2xl border border-slate-200 bg-white/70 p-4 dark:border-slate-700 dark:bg-slate-950/35">
+              <div class="rounded-xl bg-slate-100 p-4 text-sm font-black leading-7 dark:bg-slate-800">${SENTENCES[Number(day) - 1]}</div>
+              <article class="mt-4 text-sm leading-7 text-slate-700 dark:text-slate-200">${makeArticle(day)}</article>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function makeArticle(day) {
+      const [topic, cn, focus] = ARTICLE_TOPICS[Number(day) - 1];
+      const tense = TENSES[(Number(day) - 1) % TENSES.length][1];
+      return `This short passage focuses on ${topic}, a topic that often appears in CET-4 reading and writing tasks. From the perspective of ${focus}, students can see that language learning is connected with real life rather than isolated grammar rules. A careful learner observes examples, compares different opinions, and records useful expressions in a notebook. In many cases, the key idea is not difficult, but it is hidden behind long modifiers or unfamiliar words. Therefore, when reading this passage, the learner should first find the main verb and then decide how each detail supports the central meaning. The tense focus today is ${tense}, so students should pay attention to how time, action, and result are expressed. If this method is repeated for several days, reading will become slower at first but more accurate later. Accuracy is the base of speed, and speed without understanding is not useful in an exam.`;
+    }
+
+    function renderNotesSection(day) {
+      return `
+        <div class="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+          <div class="min-w-0 rounded-2xl border border-slate-200 bg-white/62 p-4 dark:border-slate-700 dark:bg-slate-900/45">
+            <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+              <div>
+                <h3 class="text-lg font-black">今日学习记录</h3>
+                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">记录错题原因、陌生词、模板仿写句。自动保存，也可手动保存。</p>
+              </div>
+              <span class="text-xs font-black text-slate-500 dark:text-slate-400">最后编辑：${formatDateTime(state.lastEdited[day])}</span>
+            </div>
+            <textarea id="noteInput" data-day="${day}" class="mt-4 min-h-[260px] max-h-[52vh] w-full resize-y rounded-2xl border border-slate-200 bg-white/80 p-4 text-sm leading-6 text-slate-900 transition focus:border-blue-400 focus:ring-4 focus:ring-blue-500/10 dark:border-slate-700 dark:bg-slate-950/55 dark:text-slate-100" placeholder="例：今天阅读错在定位句太慢；abandon 和 abandon oneself to 要区分；作文模板已改写 2 句。">${escapeHtml(state.notes[day] || "")}</textarea>
+            <button class="pressable mt-3 rounded-xl bg-blue-600 px-4 py-2 text-sm font-black text-white shadow-glow transition hover:bg-blue-500" data-action="save-note" data-day="${day}">保存记录</button>
+          </div>
+
+          <aside class="space-y-4">
+            <div class="rounded-2xl border border-slate-200 bg-white/62 p-4 dark:border-slate-700 dark:bg-slate-900/45">
+              <h3 class="font-black">打卡控制</h3>
+              <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">完成后会更新日历、状态、总进度和连续打卡。</p>
+              <button class="pressable mt-4 w-full rounded-xl ${state.completed[day] ? "bg-emerald-600 hover:bg-emerald-500" : "bg-blue-600 hover:bg-blue-500"} px-4 py-3 text-sm font-black text-white shadow-glow transition" data-action="complete-day" data-day="${day}">${state.completed[day] ? "已打卡，点击撤销" : "完成打卡"}</button>
+            </div>
+            <div class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900 dark:border-amber-400/20 dark:bg-amber-500/10 dark:text-amber-100">
+              <div class="font-black">记录建议</div>
+              <p class="mt-1">每次只写三类：错因、可复用表达、下一次遇到同类题的动作。</p>
+            </div>
+          </aside>
+        </div>`;
+    }
+
+    function renderTrackTab() {
+      document.getElementById("tab-track").innerHTML = `
+        <div class="grid gap-4 xl:grid-cols-[1fr_380px]">
+          <section class="glass card p-4 sm:p-5">
+            <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+              <div>
+                <h2 class="text-xl font-black">32天全景日历</h2>
+                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Day 1-32 为主线训练，Day 33-34 为考前稳定与轻复盘。每 7 天为全真模考日。</p>
+              </div>
+              <span class="rounded-full bg-red-100 px-3 py-1 text-xs font-black text-red-700 dark:bg-red-500/15 dark:text-red-300">红色：模考日</span>
+            </div>
+            <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8">
+              ${Array.from({ length: DAY_COUNT }, (_, i) => calendarTile(i + 1)).join("")}
+            </div>
+          </section>
+          <aside class="space-y-4">
+            <div class="glass card p-4 sm:p-5">
+              <h2 class="text-lg font-black">阶段性目标</h2>
+              <div class="mt-3 space-y-2 text-sm">
+                ${phaseItem("Day 1-7", "建立词汇与长难句拆解习惯，完成第一次模考。")}
+                ${phaseItem("Day 8-14", "听力和阅读定位提速，整理高频错误类型。")}
+                ${phaseItem("Day 15-21", "模板仿写进入稳定输出，第二轮错题回收。")}
+                ${phaseItem("Day 22-28", "全真限时训练，控制时间分配和答题顺序。")}
+                ${phaseItem("Day 29-34", "轻量复盘、查漏补缺、稳定作息。")}
+              </div>
+            </div>
+            <div class="glass card p-4 sm:p-5">
+              <h2 class="text-lg font-black">模考日状态</h2>
+              <div class="mt-3 space-y-3">${[7,14,21,28].map(mockControl).join("")}</div>
+            </div>
+            <div class="glass card p-4 sm:p-5">
+              <h2 class="text-lg font-black">错题回收建议</h2>
+              <p class="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">真题溯源优先看近年卷。每次模考后只保留三类信息：错因、对应考点、下次遇到时的动作。</p>
+            </div>
+          </aside>
+        </div>`;
+    }
+
+    function calendarTile(day) {
+      const [status, dot] = getStatus(day);
+      const isMock = day % 7 === 0 && day <= 28;
+      const selected = state.selectedDay === day;
+      const main = day <= MAIN_DAYS;
+      return `<button class="pressable min-h-[112px] rounded-2xl border p-3 text-left transition ${selected ? "border-blue-400 bg-blue-50 shadow-glow dark:bg-blue-500/12" : isMock ? "border-red-300 bg-red-50 hover:bg-red-100 dark:border-red-400/30 dark:bg-red-500/10" : "border-slate-200 bg-white/62 hover:border-blue-300 dark:border-slate-700 dark:bg-slate-900/45"}" data-action="goto-day" data-day="${day}">
+        <div class="flex items-center justify-between"><span class="text-base font-black">Day ${day}</span><span class="status-dot ${dot}"></span></div>
+        <div class="mt-1 text-xs font-black text-slate-500 dark:text-slate-400">${formatDateCN(dateForDay(day))}</div>
+        <div class="mt-3 inline-flex rounded-full px-2 py-1 text-[11px] font-black ${isMock ? "bg-red-600 text-white" : main ? "bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-200" : "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-200"}">${isMock ? "全真模考" : main ? status : "考前缓冲"}</div>
+      </button>`;
+    }
+
+    function phaseItem(range, text) {
+      return `<div class="rounded-xl bg-slate-100 p-3 dark:bg-slate-800"><div class="font-black text-blue-700 dark:text-sky-300">${range}</div><div class="mt-1 text-slate-600 dark:text-slate-300">${text}</div></div>`;
+    }
+
+    function mockControl(day) {
+      const value = state.mockStatus[day] || "未模考";
+      return `<div class="rounded-xl border border-slate-200 bg-white/60 p-3 dark:border-slate-700 dark:bg-slate-900/45">
+        <div class="mb-2 flex items-center justify-between">
+          <button class="font-black text-blue-700 hover:underline dark:text-sky-300" data-action="goto-day" data-day="${day}">Day ${day}</button>
+          <span class="text-xs text-slate-500 dark:text-slate-400">${formatDate(dateForDay(day))}</span>
+        </div>
+        <select class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-black dark:border-slate-700 dark:bg-slate-950" data-action="mock-status" data-day="${day}">
+          ${["未模考","已模考","已复盘"].map(x => `<option value="${x}" ${x === value ? "selected" : ""}>${x}</option>`).join("")}
+        </select>
+      </div>`;
+    }
+
+    function renderRecordsTab() {
+      const rows = Array.from({ length: DAY_COUNT }, (_, i) => i + 1).filter(day => {
+        const q = state.search.trim().toLowerCase();
+        const note = (state.notes[day] || "").toLowerCase();
+        const statusMatch = state.recordsFilter === "all" || (state.recordsFilter === "done" ? state.completed[day] : !state.completed[day]);
+        const searchMatch = !q || note.includes(q) || `day ${day}`.includes(q) || formatDate(dateForDay(day)).includes(q);
+        return statusMatch && searchMatch;
+      });
+
+      document.getElementById("tab-records").innerHTML = `
+        <div class="glass card p-4 sm:p-5">
+          <div class="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
+            <div>
+              <h2 class="text-xl font-black">学习记录</h2>
+              <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">搜索所有天的笔记，筛选完成状态，并导出学习内容。</p>
+            </div>
+            <button class="pressable rounded-xl bg-blue-600 px-4 py-2 text-sm font-black text-white shadow-glow" data-action="export-all">导出每日学习内容</button>
+          </div>
+          <div class="mt-4 grid gap-3 lg:grid-cols-[1fr_auto]">
+            <input id="recordSearch" value="${escapeHtml(state.search)}" class="rounded-2xl border border-slate-200 bg-white/80 px-4 py-3 text-sm font-black dark:border-slate-700 dark:bg-slate-950/55" placeholder="搜索笔记、日期或 Day 编号" />
+            <div class="grid grid-cols-3 gap-2">${filterButton("all", "全部")}${filterButton("done", "已完成")}${filterButton("todo", "未完成")}</div>
+          </div>
+          <div class="mt-5 grid gap-3">
+            ${rows.length ? rows.map(recordRow).join("") : `<div class="rounded-2xl border border-slate-200 bg-white/60 p-6 text-center text-sm font-black text-slate-500 dark:border-slate-700 dark:bg-slate-900/45 dark:text-slate-400">没有匹配的学习记录</div>`}
+          </div>
+        </div>`;
+    }
+
+    function filterButton(key, label) {
+      const active = state.recordsFilter === key;
+      return `<button class="pressable rounded-xl px-3 py-3 text-sm font-black transition ${active ? "bg-blue-600 text-white shadow-glow" : "border border-slate-200 bg-white/70 text-slate-600 hover:border-blue-300 dark:border-slate-700 dark:bg-slate-900/45 dark:text-slate-300"}" data-action="records-filter" data-filter="${key}">${label}</button>`;
+    }
+
+    function recordRow(day) {
+      const [status, dot, color] = getStatus(day);
+      const note = (state.notes[day] || "").trim();
+      return `<div class="rounded-2xl border border-slate-200 bg-white/62 p-4 dark:border-slate-700 dark:bg-slate-900/45">
+        <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-base font-black">${dayTitle(day)}</span>
+              <span class="${color} inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-black dark:bg-slate-800"><span class="status-dot ${dot}"></span>${status}</span>
+            </div>
+            <div class="mt-1 text-xs font-black text-slate-500 dark:text-slate-400">最后编辑：${formatDateTime(state.lastEdited[day])}</div>
+          </div>
+          <button class="pressable rounded-xl bg-blue-600 px-4 py-2 text-sm font-black text-white shadow-glow" data-action="goto-day" data-day="${day}">跳转计划</button>
+        </div>
+        <p class="mt-3 whitespace-pre-wrap rounded-xl bg-slate-100 p-3 text-sm leading-6 text-slate-700 dark:bg-slate-800 dark:text-slate-200">${escapeHtml(note || "暂无记录")}</p>
+      </div>`;
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll(".tab-panel").forEach(p => {
+        const on = p.id === `tab-${tab}`;
+        p.classList.toggle("active-panel", on);
+        p.classList.toggle("inactive-panel", !on);
+      });
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        const on = btn.dataset.tab === tab;
+        btn.classList.toggle("active", on);
+        btn.classList.toggle("text-slate-600", !on);
+        btn.classList.toggle("dark:text-slate-300", !on);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function gotoDay(day) {
+      state.selectedDay = clamp(day, 1, DAY_COUNT);
+      persist();
+      render();
+      switchTab("plan");
+    }
+
+    function saveNoteFromTextarea() {
+      const ta = document.getElementById("noteInput");
+      if (!ta) return;
+      const day = Number(ta.dataset.day);
+      state.notes[day] = ta.value;
+      state.lastEdited[day] = new Date().toISOString();
+      persist();
+    }
+
+    function completeDay(day) {
+      day = Number(day);
+      state.completed[day] = !state.completed[day];
+      if (state.completed[day]) {
+        state.tasks[day] = state.tasks[day] || {};
+        TASKS.forEach(([id]) => state.tasks[day][id] = true);
+      }
+      state.lastEdited[day] = new Date().toISOString();
+      persist();
+      render();
+      toast(state.completed[day] ? "打卡完成，进度已更新" : "已撤销打卡");
+    }
+
+    function exportAll() {
+      const content = Array.from({ length: DAY_COUNT }, (_, i) => {
+        const day = i + 1;
+        const template = TEMPLATES[(day - 1) % TEMPLATES.length];
+        return [
+          dayTitle(day),
+          `状态：${getStatus(day)[0]}`,
+          `最后编辑：${formatDateTime(state.lastEdited[day])}`,
+          "",
+          "75词：",
+          dailyWords(day).join("\n"),
+          "",
+          `作文模板：${template.type}`,
+          template.text,
+          "",
+          "长难句：",
+          SENTENCES[day - 1],
+          "",
+          "学习记录：",
+          state.notes[day] || "暂无记录"
+        ].join("\n");
+      }).join("\n\n------------------------------\n\n");
+
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "CET4_32天学习内容与记录.txt";
+      a.click();
+      URL.revokeObjectURL(url);
+      toast("导出完成");
+    }
+
+    document.addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-action]");
+      if (!btn) return;
+      const action = btn.dataset.action;
+
+      if (action === "tab") switchTab(btn.dataset.tab);
+      if (action === "goto-day") gotoDay(btn.dataset.day);
+      if (action === "select-day") { state.selectedDay = Number(btn.dataset.day); persist(); renderPlanTab(); }
+      if (action === "plan-section") { state.planSection = btn.dataset.section; persist(); renderPlanTab(); }
+      if (action === "collapse-days") { state.dayListCollapsed = !state.dayListCollapsed; persist(); renderPlanTab(); toast(state.dayListCollapsed ? "天列表已折叠" : "天列表已展开"); }
+      if (action === "collapse-detail") { state.detailCollapsed = !state.detailCollapsed; persist(); renderPlanTab(); toast(state.detailCollapsed ? "计划已折叠" : "计划已展开"); }
+      if (action === "toggle-task") {
+        const day = btn.dataset.day;
+        state.tasks[day] = state.tasks[day] || {};
+        state.tasks[day][btn.dataset.task] = !state.tasks[day][btn.dataset.task];
+        state.lastEdited[day] = new Date().toISOString();
+        persist();
+        render();
+        toast(state.tasks[day][btn.dataset.task] ? "任务已标记完成" : "任务已取消完成");
+      }
+      if (action === "complete-day") completeDay(btn.dataset.day);
+      if (action === "save-note") { saveNoteFromTextarea(); render(); toast("记录已保存"); }
+      if (action === "copy-prompt") { await copyText(SYNTAX_PROMPT); toast("Prompt 已复制"); }
+      if (action === "copy-open") { await copyText(SYNTAX_PROMPT); window.open(btn.dataset.url, "_blank", "noopener"); toast("Prompt 已复制并打开链接"); }
+      if (action === "open-url") { window.open(btn.dataset.url, "_blank", "noopener"); toast("链接已打开"); }
+      if (action === "copy-vocab") { await copyText(dailyWords(Number(btn.dataset.day)).join("\n")); toast("今日词表已复制"); }
+      if (action === "copy-template") { await copyText(TEMPLATES[(Number(btn.dataset.day) - 1) % TEMPLATES.length].text); toast("作文模板已复制"); }
+      if (action === "records-filter") { state.recordsFilter = btn.dataset.filter; persist(); renderRecordsTab(); }
+      if (action === "export-all") exportAll();
+    });
+
+    document.addEventListener("input", (e) => {
+      if (e.target.id === "noteInput") {
+        const day = Number(e.target.dataset.day);
+        state.notes[day] = e.target.value;
+        state.lastEdited[day] = new Date().toISOString();
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => { persist(); toast("记录已自动保存"); }, 550);
+      }
+
+      if (e.target.id === "recordSearch") {
+        state.search = e.target.value;
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => { persist(); renderRecordsTab(); }, 180);
+      }
+
+      if (e.target.dataset.action === "mock-status") {
+        state.mockStatus[e.target.dataset.day] = e.target.value;
+        persist();
+        toast("模考状态已更新");
+      }
+    });
+
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      render();
+      toast(state.theme === "dark" ? "已切换夜间模式" : "已切换白天模式");
+    });
+
+    setInterval(() => {
+      const nowDay = getTodayDay();
+      if (nowDay !== lastDayTick) {
+        lastDayTick = nowDay;
+        render();
+      } else {
+        renderTop();
+      }
+    }, 1000);
+
+    render();
+  </script>
+</body>
+</html>
+```
